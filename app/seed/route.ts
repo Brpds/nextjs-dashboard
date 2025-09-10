@@ -15,7 +15,14 @@ async function seedUsers() {
     );
   `;
 
-  const insertedUsers = await Promise.all(
+  //bulk insert to try and fix Promise.all errors
+  const insertedUsers = await sql`
+    INSERT INTO users (id, name, email, password)
+    VALUES ${sql(users.map(u => [u.id, u.name, u.email, u.password]))}
+    ON CONFLICT (id) DO NOTHING
+  `;
+
+  /*const insertedUsers = await Promise.all(
     users.map(async (user) => {
       const hashedPassword = await bcrypt.hash(user.password, 10);
       return sql`
@@ -24,7 +31,7 @@ async function seedUsers() {
         ON CONFLICT (id) DO NOTHING;
       `;
     }),
-  );
+  );*/
 
   return insertedUsers;
 }
@@ -42,6 +49,14 @@ async function seedInvoices() {
     );
   `;
 
+  //bulk insert to try and fix Promise.all errors
+  const insertedInvoices = await sql`
+    INSERT INTO invoices (customer_id, amount, status, date)
+    VALUES ${sql(invoices.map(i => [i.customer_id, i.amount, i.status, i.date]))}
+    ON CONFLICT (id) DO NOTHING
+  `;
+
+  /*
   const insertedInvoices = await Promise.all(
     invoices.map(
       (invoice) => sql`
@@ -50,7 +65,7 @@ async function seedInvoices() {
         ON CONFLICT (id) DO NOTHING;
       `,
     ),
-  );
+  );*/
 
   return insertedInvoices;
 }
@@ -67,7 +82,15 @@ async function seedCustomers() {
     );
   `;
 
-  const insertedCustomers = await Promise.all(
+  //bulk insert to try and fix Promise.all errors
+
+  const insertedCustomers = await sql`
+    INSERT INTO customers (id, name, email, image_url)
+    VALUES ${sql(customers.map(c => [c.id, c.name, c.email, c.image_url]))}
+    ON CONFLICT (id) DO NOTHING
+  `;
+
+  /*const insertedCustomers = await Promise.all(
     customers.map(
       (customer) => sql`
         INSERT INTO customers (id, name, email, image_url)
@@ -76,9 +99,12 @@ async function seedCustomers() {
       `,
     ),
   );
+  */
 
   return insertedCustomers;
 }
+
+//bulk insert to try and fix Promise.all errors
 
 async function seedRevenue() {
   await sql`
@@ -88,7 +114,13 @@ async function seedRevenue() {
     );
   `;
 
-  const insertedRevenue = await Promise.all(
+  const insertedRevenue = await sql`
+    INSERT INTO revenue (month, revenue)
+    VALUES ${sql(revenue.map(r => [r.month, r.revenue]))}
+    ON CONFLICT (month) DO NOTHING
+  `;
+
+  /*const insertedRevenue = await Promise.all(
     revenue.map(
       (rev) => sql`
         INSERT INTO revenue (month, revenue)
@@ -96,7 +128,7 @@ async function seedRevenue() {
         ON CONFLICT (month) DO NOTHING;
       `,
     ),
-  );
+  );*/
 
   return insertedRevenue;
 }
